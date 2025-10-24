@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GST Calculator</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Outfit", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(120deg, #222831, #393E46, #00ADB5);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 800px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      border-radius: 30px;
+      padding: 50px 60px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      transition: 0.4s;
+    }
+
+    .container:hover {
+      transform: scale(1.02);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 700;
+      text-align: center;
+      color: #00FFF5;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+
+    p.desc {
+      text-align: center;
+      font-size: 16px;
+      color: #d6f4f4;
+      margin-bottom: 40px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: #E0E0E0;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      font-size: 18px;
+      font-weight: 600;
+      color: #222;
+      background-color: #f9f9f9;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      box-shadow: 0 0 0 3px #00ADB5;
+    }
+
+    .results {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 15px;
+      margin-top: 40px;
+      padding: 25px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .results div {
+      font-size: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .results .big {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00FFF5;
+    }
+
+    .btn {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    button {
+      background: linear-gradient(90deg, #00FFF5, #00ADB5);
+      color: #111;
+      font-size: 18px;
+      font-weight: 700;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(0, 255, 245, 0.3);
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #00E0FF, #00B8B0);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 255, 245, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        width: 90%;
+        padding: 40px 30px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>GST Calculator</h1>
+    <p class="desc">Instantly calculate your total bill with GST included.</p>
+
+    <div class="form-grid">
+      <div>
+        <label for="amount">Amount (₹):</label>
+        <input id="amount" type="number" min="0" step="0.01" value="0.00">
+      </div>
+
+      <div>
+        <label for="gst">GST (%) :</label>
+        <select id="gst">
+          <option value="0">0%</option>
+          <option value="3">3%</option>
+          <option value="5">5%</option>
+          <option value="12">12%</option>
+          <option value="18">18%</option>
+          <option value="28">28%</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results" id="results">
+      <div class="big">Actual Amount: ₹<span id="actual">0.00</span></div>
+      <div>GST Amount: ₹<span id="gstAmount">0.00</span></div>
+      <div>Total Amount: ₹<span id="total">0.00</span></div>
+    </div>
+
+    <div class="btn">
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+  </div>
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <script>
+    $(document).ready(function () {
+      const $amount = $('#amount');
+      const $gst = $('#gst');
+      const $actual = $('#actual');
+      const $gstAmount = $('#gstAmount');
+      const $total = $('#total');
+      const $reset = $('#resetBtn');
+
+      function formatVal(v) {
+        v = Number(v);
+        if (!isFinite(v)) v = 0;
+        return v.toFixed(2);
+      }
+
+      function calculateAndShow() {
+        const amt = parseFloat($amount.val()) || 0;
+        const gstPct = parseFloat($gst.val()) || 0;
+        const gstAmt = (amt * gstPct) / 100;
+        const tot = amt + gstAmt;
+        $actual.text(formatVal(amt));
+        $gstAmount.text(formatVal(gstAmt));
+        $total.text(formatVal(tot));
+      }
+
+      calculateAndShow();
+      $amount.on('input keyup blur', calculateAndShow);
+      $gst.on('change', calculateAndShow);
+
+      $reset.on('click', function () {
+        $amount.val('0.00');
+        $gst.val('0');
+        calculateAndShow();
+        const $btn = $(this);
+        $btn.text('Reset ✓');
+        setTimeout(function () { $btn.text('Reset'); }, 900);
+      });
+    });
+  </script>
+</body>
+</html>
